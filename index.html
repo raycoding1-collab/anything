@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drum scales</title>
+<meta name="claude:search" content="An interactive instrument that asks what musical scale a drum of any shape would lead to. Pull the rim or draw a new outline; the page solves the drum's vibrations, plots where its overtones agree, and plays the resulting scale on a rack of smaller copies. White drumskin on a vermilion ground. Related to Chladni patterns, 'can one hear the shape of a drum', xenharmonic and microtonal tuning, and Sethares' dissonance curves.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#e8401f,#7c1a0b);--on:#fff;--bg:light-dark(#fff,#1c0f15);--ink:light-dark(#26112b,#f7e9ea);--soft:light-dark(#6d5a70,#c0a9b2);--rule:light-dark(#e6dbe3,#463039);--mark:light-dark(#2438e0,#97a4ff);--hot:light-dark(#d5310f,#ff7c5c);--plum:#26112b;--skin:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dela Gothic One","Arial Black",system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(23px,2.7vw,32px)}
+p{margin:0;max-width:62ch}
+.band{padding:clamp(24px,3.4vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.top{background:var(--ground);color:var(--on)}
+.stage{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:center}
+.side{display:grid;gap:18px}
+.drum{position:relative}
+#drum{display:block;width:100%;aspect-ratio:1.12;touch-action:none;cursor:crosshair;border-radius:12px}
+.hint{font-size:14px;text-align:center;margin:0 auto;min-height:21px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:10px 16px;border-radius:999px}
+button:focus-visible,canvas:focus-visible,svg:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.top button:focus-visible,.top canvas:focus-visible{outline-color:#fff}
+.go{background:var(--plum);color:#fff}.go[aria-pressed=true]{background:#fff;color:var(--plum)}
+.line{box-shadow:inset 0 0 0 2px currentColor}.line:disabled{opacity:.45;cursor:default}
+#presets button{padding:10px 14px;background:rgb(0 0 0/.13)}#presets button[aria-pressed=true]{background:#fff;color:var(--plum)}
+.meter{display:grid;gap:6px}.meter b{font-size:30px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.meter div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.track{display:block!important;position:relative;height:52px}
+.track i{position:absolute;top:0;left:0;height:12px;background:var(--plum);border-radius:6px;transition:width .25s}
+.track::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:rgb(255 255 255/.32);border-radius:6px}
+.track span{position:absolute;top:0;font-size:13px;line-height:1.15;padding-top:18px;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.track span::before{content:"";position:absolute;left:50%;top:0;width:2px;height:16px;background:#fff}
+.track span:last-child{transform:none;right:0;text-align:right}.track span:last-child::before{left:auto;right:0}
+#rack{display:flex;align-items:flex-end;gap:4px;margin-top:20px;overflow-x:auto;padding:6px 2px 4px}
+#rack button{flex:1 1 0;min-width:74px;border-radius:12px;padding:4px 2px 8px;display:grid;justify-items:center;gap:6px;font-size:14px}
+#rack svg{display:block;width:100%;height:auto;overflow:visible}
+#rack path{fill:var(--skin);stroke:var(--plum);stroke-width:.05;stroke-linejoin:round}
+#rack button.hit path{fill:var(--plum)}#rack button:hover{background:rgb(0 0 0/.12)}
+#rack strong{font-size:18px;font-variant-numeric:tabular-nums;display:block}#rack small{font-size:13px;font-weight:400;display:block;min-height:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.stack{display:grid;gap:14px}.soft{color:var(--soft)}
+#curve{display:block;width:100%;height:330px;cursor:pointer;touch-action:pan-y}
+svg text{font:600 13px Figtree,system-ui,sans-serif;fill:var(--ink)}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#modes button{padding:6px 2px;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums;display:grid;justify-items:center;gap:4px}
+#modes button:hover{background:var(--rule)}
+#modes canvas{width:100%;max-width:84px;aspect-ratio:1}
+#modes i{display:block;width:80%;height:5px;border-radius:3px;background:var(--rule);overflow:hidden}#modes i::before{content:"";display:block;height:100%;width:var(--w);background:var(--mark)}
+.find{background:var(--plum);color:#fff}.find .soft{color:#d5c3d6}
+.hist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,36px);margin:26px 0 22px}
+.hist svg{display:block;width:100%;height:170px}.hist text{fill:#d5c3d6}.hist b{font-size:40px;line-height:1;display:block}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,64px)}
+.steps{display:grid;gap:7px;margin:4px 0}.steps div{display:grid;grid-template-columns:112px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
+.steps span:nth-child(2){height:12px;background:var(--rule);border-radius:6px;position:relative}
+.steps u{position:absolute;inset:0 auto 0 0;background:var(--hot);border-radius:6px}.steps span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+a{color:inherit}
+@media(max-width:860px){.stage,.two,.pair{grid-template-columns:minmax(0,1fr)}#drum{aspect-ratio:1.2}#modes{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){.hist{grid-template-columns:minmax(0,1fr)}#modes{grid-template-columns:repeat(4,minmax(0,1fr))}#curve{height:280px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="in">
+  <div class="stage">
+    <div class="drum">
+      <canvas id="drum" tabindex="0" role="img" aria-label="Drum. Click the skin to strike it, pull the rim to reshape it. Arrow keys move the strike point, Enter strikes."></canvas>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
+    <div class="side">
+      <h1>Every drum shape has its own scale</h1>
+      <p>Our scales suit strings, whose overtones run 1, 2, 3, 4. A drum’s don’t. Pull this one’s rim and hear the scale its shape would have led to.</p>
+      <div class="row"><button class="go" id="own" aria-pressed="false">Play a tune in its scale</button><button class="line" id="piano" aria-pressed="false">Same tune on piano pitches</button></div>
+      <div class="row" id="presets" role="group" aria-label="Drum shapes"></div>
+      <div class="row"><button class="line" id="draw" aria-pressed="false">Draw your own</button><button class="line" id="undo" disabled>Undo</button></div>
+      <div class="meter"><div><span>How well it matches a string</span><b id="like"></b></div><div class="track" id="track"><i></i></div></div>
+    </div>
+  </div>
+  <div id="rack" role="group" aria-label="The scale, as a rack of smaller copies"></div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div class="stack">
+    <h2>The scale is where the roughness dips</h2>
+    <p class="soft">Two copies of this drum, sounded together at every distance apart. In the dips their overtones line up; on the peaks they grind. Tap anywhere to hear that pair.</p>
+    <svg id="curve" role="img" aria-label="Roughness of two copies of the drum against the interval between them, in cents"></svg>
+  </div>
+  <div class="stack">
+    <h2>Its overtones</h2>
+    <p class="soft">The skin’s first twelve ways to vibrate, with pitch as a multiple of the lowest. Blue bars show how loud each is from where you strike. Tap one to hear it alone.</p>
+    <div id="modes"></div>
+  </div>
+</div></section>
+
+<section class="band find"><div class="in">
+  <h2>Rectangles find a true octave. Round drums miss it.</h2>
+  <p class="soft" style="margin-top:12px">I struck 6,000 simulated drums at random points and counted which intervals each one favours. Bars show the share of drums with a clear dip there (at least 3% of the curve’s height); the tall white bar is the octave, 1,200 cents.</p>
+  <div class="hist" id="hist"></div>
+  <p>In a rectangle, the pattern with twice as many ripples both ways vibrates at exactly twice the pitch, so an octave is always built in, though some strikes barely sound it. A round drum has no such pair: its nearest clear dip falls about 17 cents flat. Freeform drums hit the octave no more often than the intervals around it.</p>
+</div></section>
+
+<section class="band"><div class="in pair">
+  <div class="stack">
+    <h2>One lopsided drum would have led to us</h2>
+    <p>I then let shapes evolve, keeping those whose roughness curve best matched a string’s. The winner’s loudest overtones settled at 2 : 3 : 4 : 5 : 6, so its scale is nearly ours:</p>
+    <div class="steps" id="steps"></div>
+    <p class="soft">Kettledrums get their clear pitch from much the same ratios, though there the air under the skin does the tuning, not the outline.</p>
+    <div class="row"><button class="line" data-load="evolved">Put it on the stand</button></div>
+  </div>
+  <div class="stack">
+    <h2>Two shapes, one set of overtones</h2>
+    <p>In 1992 Gordon, Webb and Wolpert found two different outlines with identical overtones, answering no to “can one hear the shape of a drum?” Load each and compare the numbers under “Its overtones”: they agree to within the solver’s error, about 0.2%.</p>
+    <p>But where you strike decides which overtones are loud. So the twins share every pitch and can still suggest different scales.</p>
+    <div class="row"><button class="line" data-load="twin-a">Twin A</button><button class="line" data-load="twin-b">Twin B</button></div>
+    <h2 style="margin-top:14px">What this leaves out</h2>
+    <p class="soft">These are ideal skins in empty space; air shifts a real drum’s overtones. Roughness follows Sethares’ model of Plomp and Levelt’s 1965 listening tests, which is one ingredient of a scale. Culture supplies the rest. “Evolved” is the best of three one-minute searches, so a better drum may exist.</p>
+  </div>
+</div></section>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

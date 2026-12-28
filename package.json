@@ -1,0 +1,12 @@
+{
+  "name": "drum-scales",
+  "private": true,
+  "type": "module",
+  "description": "Draw a drum, solve for its overtones, and hear the musical scale that shape implies.",
+  "scripts": {
+    "test": "node --test --test-concurrency=4 test/*.test.js",
+    "start": "python3 -m http.server 8000",
+    "survey": "node research/survey.js",
+    "evolve": "node research/evolve.js"
+  }
+}
